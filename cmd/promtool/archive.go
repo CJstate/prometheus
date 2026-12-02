@@ -16,6 +16,7 @@ package main
 import (
 	"archive/tar"
 	"fmt"
+	"io"
 	"os"
 
 	"github.com/klauspost/compress/gzip"
@@ -62,8 +63,9 @@ func (w *tarGzFileWriter) write(filename string, b []byte) error {
 	if err := w.tarWriter.WriteHeader(header); err != nil {
 		return err
 	}
-	if _, err := w.tarWriter.Write(b); err != nil {
-		return err
+	n, err := w.tarWriter.Write(b)
+	if err == nil && n < len(b) {
+		err = io.ErrShortWrite
 	}
-	return nil
+	return err
 }
